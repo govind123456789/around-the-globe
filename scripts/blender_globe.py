@@ -1,10 +1,13 @@
-"""60-second 'Around the Globe' animation. Run: python scripts/blender_globe.py [--test] [--out DIR]"""
+"""60-second 'Around the Globe' animation.
+In Blender GUI (Scripting tab -> Run Script): builds the scene only; press Space to play.
+Command line: blender -b --python blender_globe.py -- [--test] [--out DIR] [--blend] [--frames A B]
+(background mode renders automatically; add --render to force it in the GUI)."""
 import bpy, math, random, sys
 from mathutils import Vector
 
 FPS, SECS = 12, 60
 TEST = "--test" in sys.argv
-OUT = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else "/tmp/globe_frames"
+OUT = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else bpy.app.tempdir + "globe_frames"
 random.seed(7)
 F = lambda s: int(s * FPS)
 
@@ -145,4 +148,5 @@ if "--blend" in sys.argv: bpy.ops.wm.save_as_mainfile(filepath=OUT + "/globe.ble
 if "--frames" in sys.argv:
     a = int(sys.argv[sys.argv.index("--frames")+1]); b = int(sys.argv[sys.argv.index("--frames")+2])
     sc.frame_start, sc.frame_end = a, b
-bpy.ops.render.render(animation=True)
+if bpy.app.background or "--render" in sys.argv:
+    bpy.ops.render.render(animation=True)
