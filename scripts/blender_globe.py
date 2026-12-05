@@ -22,8 +22,12 @@ def pos(lat, lon, r=R):
     la, lo = math.radians(lat), math.radians(lon)
     return Vector((r*math.cos(la)*math.cos(lo), r*math.cos(la)*math.sin(lo), r*math.sin(la)))
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
+# Clear the current scene by hand (read_factory_settings breaks bpy.context inside the GUI text editor)
+for coll in (bpy.data.objects, bpy.data.meshes, bpy.data.curves, bpy.data.materials, bpy.data.cameras, bpy.data.lights):
+    for it in list(coll): coll.remove(it)
 sc = bpy.context.scene
+for o in list(sc.collection.objects): sc.collection.objects.unlink(o)
+ACTIVE = lambda: bpy.context.view_layer.objects.active
 sc.render.fps = FPS
 sc.frame_start, sc.frame_end = 1, FPS*SECS
 sc.render.resolution_x, sc.render.resolution_y = (480, 270) if TEST else (640, 360)
@@ -51,7 +55,7 @@ def key(obj, path, frame, val, idx=-1):
 
 # Globe + atmosphere
 bpy.ops.mesh.primitive_uv_sphere_add(radius=R, segments=64, ring_count=32)
-globe = bpy.context.active_object; bpy.ops.object.shade_smooth()
+globe = ACTIVE(); globe.data.polygons.foreach_set('use_smooth', [True]*len(globe.data.polygons))
 gm = mat("globe", (0.02, 0.06, 0.16, 1), rough=0.8)
 nt = gm.node_tree; tex = nt.nodes.new("ShaderNodeTexNoise"); tex.inputs["Scale"].default_value = 3.2
 tex.inputs["Detail"].default_value = 6
@@ -62,7 +66,7 @@ nt.links.new(tex.outputs["Fac"], ramp.inputs[0])
 nt.links.new(ramp.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
 globe.data.materials.append(gm)
 bpy.ops.mesh.primitive_uv_sphere_add(radius=R*1.04, segments=48, ring_count=24)
-atm = bpy.context.active_object
+atm = ACTIVE()
 am = mat("atm", (0.2, 0.5, 1, 1), emit=0.6); am.blend_method = "BLEND"
 am.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.025
 atm.data.materials.append(am)
@@ -79,7 +83,7 @@ cm = mat("city", (1, 0.75, 0.2, 1), emit=6)
 cityobj = {}
 for i, n in enumerate(names):
     bpy.ops.mesh.primitive_uv_sphere_add(radius=0.06, location=pos(*CITIES[n], R*1.005))
-    o = bpy.context.active_object; o.data.materials.append(cm); o.parent = pivot
+    o = ACTIVE(); o.data.materials.append(cm); o.parent = pivot
     t0 = F(8 + 17*i/len(names))
     key(o, "scale", 1, (0, 0, 0)); key(o, "scale", t0, (0, 0, 0))
     key(o, "scale", t0 + 6, (1.6, 1.6, 1.6)); key(o, "scale", t0 + 12, (1, 1, 1))
@@ -111,7 +115,7 @@ for i, n in enumerate(names):
     h = random.uniform(0.3, 1.4)
     p = pos(*CITIES[n], R)
     bpy.ops.mesh.primitive_cube_add(size=1)
-    o = bpy.context.active_object; o.data.materials.append(bm); o.parent = pivot
+    o = ACTIVE(); o.data.materials.append(bm); o.parent = pivot
     o.location = p.normalized() * (R + h/2)
     o.rotation_euler = p.to_track_quat("Z", "Y").to_euler()
     t0 = F(45 + 7*i/len(names))
@@ -119,7 +123,7 @@ for i, n in enumerate(names):
     key(o, "scale", t0 + F(2), (0.07, 0.07, h))
 
 # Lights
-bpy.ops.object.light_add(type="SUN", location=(5, -5, 6)); sun = bpy.context.active_object
+bpy.ops.object.light_add(type="SUN", location=(5, -5, 6)); sun = ACTIVE()
 sun.data.energy = 4; sun.rotation_euler = (math.radians(50), 0, math.radians(30))
 
 # Camera on an orbit empty with dolly
