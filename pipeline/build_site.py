@@ -11,8 +11,8 @@ import markdown
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 
-from . import agent_files, beyond, changes, numfmt, reconcile, defence, explain, geopolitics, summaries, trust, history, india, lab, live, markets, og, reports, standout, stories, svg
-from .build_data import Model
+from . import agent_files, beyond, changes, freshness, numfmt, reconcile, defence, explain, geopolitics, summaries, trust, history, india, lab, live, markets, og, reports, standout, stories, svg
+from .build_data import Model, source_updated_on
 from .config import CONTENT, DIST, RAW, SITE, load_yaml, site_config
 
 KIND_LABEL = {"official_reproduction": "Official", "original_composite": "Original index",
@@ -1335,9 +1335,14 @@ class Site:
                                 "s": self.dims[ind["dimension"]]["name"]})
         used = sorted(({i["source"] for i in inds} | {"natural-earth", "wikidata", "cliopatria", "maddison", "ucdp", "unvotes", "unhcr", "ofac", "fas", "factbook", "openalex", "ghsl"}) & set(self.m.sources))
         excluded = [s for s in self.m.sources.values() if s["source_id"] not in used]
+        fresh = freshness.report(self.m, int(self.m.release[:4]))
+        for f in fresh:
+            if f["status"] != "ok":
+                print(f"  {f['status'].upper()}: {f['publisher']} newest data {f['newest_year']} (usual lag {f['lag']} years)")
         self.render("/data/sources/", "sources.html", used=[self.m.sources[s] for s in used], excluded=excluded,
                     counts={s: sum(1 for i in inds if i["source"] == s) for s in used}, warnings=self.m.warnings,
-                    reliability=load_yaml("source_reliability.yaml")["sources"])
+                    reliability=load_yaml("source_reliability.yaml")["sources"],
+                    updated=source_updated_on(self.m.source_releases), freshness=fresh)
         rel = DIST / "v1" / "releases" / self.m.release
         files = [{"name": p.name, "bytes": p.stat().st_size} for p in sorted((rel / "bulk").iterdir())]
         self.render("/data/downloads/", "downloads.html", files=files)

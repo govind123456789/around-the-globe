@@ -14,6 +14,7 @@ import json
 import os
 import shutil
 import subprocess
+import re
 import sys
 import time
 import zipfile
@@ -198,7 +199,10 @@ def fetch_wb_indicator(code: str, refresh: bool, source: str = "wb-wdi") -> None
         if _wb_fallback(out, code):          # an outage keeps last week's copy instead of failing the build
             return
         raise
-    payload = {"indicator_meta": meta_resp[1][0] if len(meta_resp) > 1 else None, "rows": rows}
+    # the World Bank reports when the indicator's data last changed; kept apart from our own retrieval time
+    updated = body[0].get("lastupdated")
+    payload = {"indicator_meta": meta_resp[1][0] if len(meta_resp) > 1 else None, "rows": rows,
+               "source_updated": updated if isinstance(updated, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", updated) else None}
     _write(out, json.dumps(payload).encode(), r.url)
     print(f"  {code}: {len(rows)} rows")
 

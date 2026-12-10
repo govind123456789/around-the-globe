@@ -138,6 +138,26 @@ def check_series_licences(cat: dict, warnings: list[str]) -> list[dict]:
     return kept
 
 
+def _iso_date(value) -> str | None:
+    """A date the source itself supplied, as YYYY-MM-DD, or None. Never filled in from our own fetch time."""
+    if not isinstance(value, str):
+        return None
+    try:
+        return date.fromisoformat(value).isoformat()
+    except ValueError:
+        return None
+
+
+def source_updated_on(source_releases: dict[str, dict]) -> dict[str, str]:
+    """Newest update date each source supplied; sources that supplied none are absent."""
+    out: dict[str, str] = {}
+    for r in source_releases.values():
+        d = r.get("updated_on")
+        if d and d > out.get(r["source_id"], ""):
+            out[r["source_id"]] = d
+    return out
+
+
 def load_observations(cat: dict, entities: dict, sources: dict):
     obs: dict[tuple[str, str], dict[int, tuple[float, str]]] = {}
     rejects: list[dict] = []
@@ -175,7 +195,7 @@ def load_observations(cat: dict, entities: dict, sources: dict):
         payload = json.loads(path.read_text(encoding="utf-8"))
         source_releases[rid] = {"source_release_id": rid, "source_id": ind["source"], "release_label": ind["code"],
                                 "retrieved_at": meta["retrieved_at"], "raw_path": str(path.relative_to(RAW)).replace("\\", "/"),
-                                "checksum_sha256": meta["sha256"]}
+                                "checksum_sha256": meta["sha256"], "updated_on": _iso_date(payload.get("source_updated"))}
         ind["_release"] = rid
         ind["_retrieved_at"] = meta["retrieved_at"]
         lastupd = (payload.get("indicator_meta") or {}).get("sourceOrganization")
@@ -721,9 +741,11 @@ def export(model: Model, pct: dict) -> Path:
 
     # sources / indicators / rankings index
     used_sources = sorted({i["source"] for i in model.indicators.values()} | {"natural-earth", "wikidata", "cliopatria", "maddison", "ucdp"})
-    _dump(rel_dir / "sources.json", [{k: model.sources[s].get(k) for k in
+    updated = source_updated_on(model.source_releases)
+    _dump(rel_dir / "sources.json", [{**{k: model.sources[s].get(k) for k in
           ("source_id", "publisher", "title", "url", "licence", "licence_url", "attribution_text",
-           "share_alike", "no_modification", "licence_checked_on")} for s in used_sources])
+           "share_alike", "no_modification", "licence_checked_on")},
+          "source_updated_on": updated.get(s)} for s in used_sources])           # null = the source did not supply a date
     ind_public = [{
         "indicator_id": i["id"], "name": i["name"], "definition": i["definition"], "unit": i["unit"],
         "direction": i["direction"], "dimension": i["dimension"], "applies_to": ["country"],

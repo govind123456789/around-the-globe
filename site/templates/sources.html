@@ -16,12 +16,29 @@
     <p class="small" style="margin:0 0 6px">{{ s.title }}</p>
     <p class="small" style="margin:0 0 6px">Licence: <a href="{{ s.licence_url }}">{{ s.licence }}</a>{% if counts.get(s.source_id) %} · {{ counts[s.source_id] }} indicators{% endif %}</p>
     {% set r = reliability.get(s.source_id) %}{% if r %}<p class="small" style="margin:0 0 6px"><b>{{ {'statistical':'Official statistics','modelled':'Modelled estimates','survey':'Survey or expert-coded','machine':'Machine-coded','curated':'Curated database','community':'Community-edited'}[r.basis] }}</b>{% if r.state_affiliated %} · published by a government body{% endif %}{% if r.access != 'direct' %} · via {{ r.access }}{% endif %}<br><span class="muted">{{ r.caveat }}</span></p>{% endif %}
+    <p class="small" style="margin:0 0 6px">Source last updated: {% if updated.get(s.source_id) %}<span class="mono">{{ updated[s.source_id] }}</span>{% else %}<span class="muted">not supplied by the source</span>{% endif %}</p>
     <p class="small muted" style="margin:0 0 6px">Attribution: “{{ s.attribution_text }}”</p>
     {% if s.notes %}<p class="small muted" style="margin:0">{{ s.notes }}</p>{% endif %}
     <p class="small" style="margin:6px 0 0"><a href="{{ s.url }}">{{ s.url }}</a></p>
   </div>
 {% endfor %}
 </div>
+<details class="small" style="margin:12px 0">
+  <summary>How to read the source types</summary>
+  <p><b>Official statistics</b> are compiled from national statistics offices or registers. <b>Modelled estimates</b> come from the publisher's own model. <b>Survey or expert-coded</b> indices turn perceptions or expert scores into numbers, with a margin of error. <b>Machine-coded</b> data is read automatically from media or other text. <b>Curated databases</b> are assembled by hand to published criteria. <b>Community-edited</b> data is open for anyone to change. This describes how the numbers are produced, not how accurate they are. “Published by a government body” marks sources whose publisher is a state agency.</p>
+</details>
+<h2>Is the data still moving?</h2>
+<p class="small muted">For each source, the newest year of data in this release. A source is late when that year is older than its usual publication lag plus one year, and stale when it is more than five years beyond the lag. Forecasts are not counted. The limits are the same ones the trust levels use (<a href="/methodology/trust/">how trust levels work</a>).</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Source</th><th class="num">Newest data</th><th class="num">Usual lag</th><th>Status</th><th class="num">Indicators</th></tr></thead>
+  <tbody>
+  {% for f in freshness %}
+    <tr><td><a href="#{{ f.source_id }}">{{ f.publisher }}</a></td><td class="num">{{ f.newest_year }}</td><td class="num">{{ f.lag }} y</td>
+      <td>{% if f.status == 'ok' %}Up to date{% elif f.status == 'late' %}Late{% else %}Stale{% endif %}</td>
+      <td class="num">{{ f.indicators }}{% if f.late or f.stale %} <span class="muted small">({{ f.late }} late, {{ f.stale }} stale)</span>{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
 <h2>Sources we don’t publish (yet)</h2>
 <div class="table-wrap"><table>
   <thead><tr><th>Source</th><th>Licence</th><th>Status</th></tr></thead>

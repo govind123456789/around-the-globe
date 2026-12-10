@@ -135,12 +135,12 @@ Not borrowed: live data feeds, its server stack, desktop app, name and branding.
 | WM-03 | `SKILL.md` files for the static API | M | ✅ | 11 skills under `/skills/`, test checks each endpoint exists in `05-openapi.yaml` |
 | WM-04 | Skills index at `/.well-known/agent-skills/index.json` | S | ✅ | Linked from the API page |
 | WM-05 | Source type and caveat for every source | S | ✅ | `data/source_reliability.yaml`; shown on the sources page; a test requires an entry for each source |
-| WM-06 | Publication date kept apart from fetch date; "not supplied" when missing | M | ⬜ | |
-| WM-07 | Explain the source types on the methodology pages | S | ⬜ | |
-| WM-08 | Content-age check: flag a source whose newest observation has stopped moving | M | ⬜ | |
+| WM-06 | Publication date kept apart from fetch date; "not supplied" when missing | M | 🟡 | The World Bank's own update date is stored per indicator and shown as `source_updated_on` in `sources.json` and on the sources page. Other sources supply none, so they show "not supplied". Fills in at the next weekly fetch |
+| WM-07 | Explain the source types | S | ✅ | Explainer on the sources page |
+| WM-08 | Content-age check: flag a source whose newest observation has stopped moving | M | ✅ | `pipeline/freshness.py`; uses the trust levels' lag limits; late or stale sources are printed in the build log, they do not fail it |
 | WM-09 | Fetches report a miss (404/410) or a failure, not one error | S | ✅ | `SourceMiss` and `SourceFailure` in `fetch.py`; a 404 is no longer retried |
 | WM-10 | Last-good fallback for every source | M | 🟡 | The World Bank already falls back to last week's files; other sources do not |
-| WM-11 | Freshness and source-health table on the sources page | S | ⬜ | |
+| WM-11 | Freshness and source-health table on the sources page | S | ✅ | "Is the data still moving?" table |
 | WM-12 | `as_of` lookups with matched date and formula version | M | ⬜ | |
 | WM-13 | Document `as_of` in `05-openapi.yaml` | S | ⬜ | |
 | WM-14 | MCP server over the static files (API-02) | M | ⬜ | |
