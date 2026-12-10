@@ -3,7 +3,7 @@
     python -m pipeline.reproduce [--strict]
 
 Run after a build. It records a fingerprint of the release in dist/, runs the data build again from the same
-raw files, and compares. Everything is compared byte for byte (rankings, country files, matrix, sources,
+raw files into a temporary folder (dist/ is not touched), and compares. Everything is compared byte for byte (rankings, country files, matrix, sources,
 attribution), except the manifest (it lists checksums of the bulk files) and the bulk tables themselves, whose
 file bytes can differ without the data differing. For `ranking_results` the rows are compared instead.
 
@@ -15,11 +15,14 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 from .config import DIST
 
 SKIP = {"manifest.json"}
+# Written into the release folder by the site build, not by the data build, so a data rebuild never has them.
+SITE_STAGE = {"rank_changes.json", "rank_history.json"}
 
 
 def digest(rel_dir: Path) -> dict[str, str]:
@@ -42,7 +45,7 @@ def digest(rel_dir: Path) -> dict[str, str]:
 def compare(before: dict[str, str], after: dict[str, str]) -> list[str]:
     """Human-readable differences; empty when the two builds are identical."""
     problems = [f"changed: {k}" for k in sorted(before.keys() & after.keys()) if before[k] != after[k]]
-    problems += [f"missing after rebuild: {k}" for k in sorted(before.keys() - after.keys())]
+    problems += [f"missing after rebuild: {k}" for k in sorted(before.keys() - after.keys() - SITE_STAGE)]
     problems += [f"new after rebuild: {k}" for k in sorted(after.keys() - before.keys())]
     return problems
 
@@ -63,8 +66,14 @@ def main(argv: list[str] | None = None) -> int:
     before = digest(rel_dir)
     print(f"Release {release}: {len(before)} fingerprints; rebuilding from the same raw files")
     build_data.RELEASE = release                      # a rebuild after midnight must not pick a new date
-    build_data.build(strict=args.strict)
-    problems = compare(before, digest(rel_dir))
+    real_dist = build_data.DIST
+    with tempfile.TemporaryDirectory() as tmp:
+        build_data.DIST = Path(tmp)                   # export() writes under DIST: keep the real dist/ intact
+        try:
+            build_data.build(strict=args.strict)
+        finally:
+            build_data.DIST = real_dist
+        problems = compare(before, digest(Path(tmp) / "v1" / "releases" / release))
     if problems:
         print("NOT REPRODUCIBLE:\n  " + "\n  ".join(problems[:50]), file=sys.stderr)
         return 1

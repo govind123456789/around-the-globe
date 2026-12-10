@@ -22,6 +22,12 @@ def test_a_changed_ranking_file_is_reported(tmp_path):
     assert reproduce.compare(reproduce.digest(a), reproduce.digest(b)) == ["changed: rankings/x/1.json"]
 
 
+def test_site_stage_files_are_not_expected_from_a_data_rebuild(tmp_path):
+    a = make(tmp_path / "a", {"matrix.json": "{}", "rank_changes.json": "[]", "rank_history.json": "[]"})
+    b = make(tmp_path / "b", {"matrix.json": "{}"})
+    assert reproduce.compare(reproduce.digest(a), reproduce.digest(b)) == []
+
+
 def test_missing_and_new_files_are_reported(tmp_path):
     a = make(tmp_path / "a", {"a.json": "1"})
     b = make(tmp_path / "b", {"b.json": "1"})
