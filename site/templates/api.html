@@ -62,6 +62,7 @@ india.latest["life-expectancy"];
 // → { kind: "observed", value: …, year: …, status: "measured",
 //     source: "wb-wdi", source_licence: "CC BY 4.0", retrieved_at: "…" }</code></pre>
 <p>Every observed value carries <code>value</code>, <code>year</code> (the year the data describes), <code>status</code> (<code>measured</code> or <code>estimate</code>), <code>source</code>, <code>source_licence</code>, <code>source_url</code> and <code>retrieved_at</code>. Missing data is left out, never returned as 0.</p>
+<p>For AI agents and scripts: <a href="/llms.txt">llms.txt</a> and <a href="/llms-full.txt">llms-full.txt</a> summarise the site, and <a href="/.well-known/agent-skills/index.json">the skills index</a> links one short <span class="mono">SKILL.md</span> file for each task (country profile, ranking, indicator, sources and licences, bulk data).</p>
 <p>The full OpenAPI description is in the project repository (<code>docs/05-openapi.yaml</code>). An AI assistant endpoint and an MCP server are planned for months 5–6.</p>
 </div>
 {% endblock %}

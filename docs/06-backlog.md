@@ -123,6 +123,29 @@ The build is well ahead of the dates. What remains is mostly launch work outside
 | OPS-09 | P3 | Donation page; DPG application | ❓ | `funding.md` page exists; no donation page or DPG application found |
 | OPS-10 | P4 | Funder outreach | ⬜ | |
 
+## Ideas borrowed from World Monitor
+
+From a review of [World Monitor](https://github.com/koala73/worldmonitor) (AGPL-3.0). Design ideas only: no code, data or branding copied.
+Not borrowed: live data feeds, its server stack, desktop app, name and branding.
+
+| ID | Item | Size | Status | Notes |
+|---|---|---|---|---|
+| WM-01 | `llms.txt` and `llms-full.txt` generated at build | S | ✅ | `pipeline/agent_files.py` |
+| WM-02 | `agents.md` and `mcp-server.md` pages | S | ⬜ | `llms-full.txt` already says what is planned |
+| WM-03 | `SKILL.md` files for the static API | M | ✅ | 11 skills under `/skills/`, test checks each endpoint exists in `05-openapi.yaml` |
+| WM-04 | Skills index at `/.well-known/agent-skills/index.json` | S | ✅ | Linked from the API page |
+| WM-05 | Source type and caveat for every source | S | ✅ | `data/source_reliability.yaml`; shown on the sources page; a test requires an entry for each source |
+| WM-06 | Publication date kept apart from fetch date; "not supplied" when missing | M | ⬜ | |
+| WM-07 | Explain the source types on the methodology pages | S | ⬜ | |
+| WM-08 | Content-age check: flag a source whose newest observation has stopped moving | M | ⬜ | |
+| WM-09 | Fetches report a miss (404/410) or a failure, not one error | S | ✅ | `SourceMiss` and `SourceFailure` in `fetch.py`; a 404 is no longer retried |
+| WM-10 | Last-good fallback for every source | M | 🟡 | The World Bank already falls back to last week's files; other sources do not |
+| WM-11 | Freshness and source-health table on the sources page | S | ⬜ | |
+| WM-12 | `as_of` lookups with matched date and formula version | M | ⬜ | |
+| WM-13 | Document `as_of` in `05-openapi.yaml` | S | ⬜ | |
+| WM-14 | MCP server over the static files (API-02) | M | ⬜ | |
+| WM-15 | Compare the geopolitics risk score with World Monitor's CII method | M | ⬜ | Copy the documentation style, not the weights |
+
 ## Built beyond the original plan
 
 - **Geopolitics:** hub, blocs, conflicts (UCDP), UN voting, displacement (UNHCR), sanctions, defence profiles, risk score, watchlist, news (GDELT).
