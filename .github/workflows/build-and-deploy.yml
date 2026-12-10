@@ -68,6 +68,10 @@ jobs:
       - name: Test the built release
         run: python -m pytest -q pipeline/tests
 
+      # A release that does not rebuild identically from the same raw files is not published.
+      - name: Reproducibility (rebuild from the same raw files must match)
+        run: RELEASE_DATE=$(python -c "import json; print(json.load(open('dist/v1/releases.json'))[0]['release'])") python -m pipeline.reproduce --strict
+
       # Each data release is kept for good as a GitHub Release. The site redirects
       # /v1/releases/<date>/<file> and /v1/releases/<date>/bulk/<file> there (see _redirects),
       # so links in citations keep working after later weekly rebuilds.

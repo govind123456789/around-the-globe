@@ -55,7 +55,7 @@ The build is well ahead of the dates. What remains is mostly launch work outside
 | PIPE-16 🚀 | P2 | Flagship composite v1 | ✅ | Capability, HDI, health system, digital readiness and green transition indices, each with a methodology page |
 | PIPE-17 🚀 | P2 | Single-indicator rankings | ✅ | 52 rankings at the 2026-11-10 release |
 | PIPE-18 🚀 | P2 | Export (JSON, CSV, Parquet) | ✅ | Static JSON API under `dist/v1/`; bulk tables via DuckDB. JSON-schema test against `05-openapi.yaml` not found |
-| PIPE-19 🚀 | P2 | Reproducibility check | ⬜ | No test found that rebuilds the previous release byte-for-byte. `test_release.py` checks the built release only |
+| PIPE-19 🚀 | P2 | Reproducibility check | 🟡 | `pipeline/reproduce.py` rebuilds the data from the same raw files and compares every release file (bulk ranking rows by content); runs in the weekly deploy before publishing and in the Quality job. Raw files are not archived per release, so an older release cannot be rebuilt later |
 | PIPE-20 | P3 | Release notes | ✅ | `changes.py` classifies rank moves (method, revision, new year, others); `release_notes.html` |
 
 ## 2. Website
@@ -163,7 +163,7 @@ Not borrowed: live data feeds, its server stack, desktop app, name and branding.
 2. Add the Cloudflare secrets and run the first deploy. 🚀
 3. Send the outstanding permission emails (OPS-03) and record the dates in `licences.yaml`. 🚀
 4. Arrange the five outside reviewers; fix what they find. 🚀
-5. Add the reproducibility check (PIPE-19). 🚀
+5. Watch the first weekly deploy: the reproducibility check (PIPE-19) now runs before anything is published. 🚀
 6. Post the launch drafts after re-checking their numbers against the live pages.
 7. Switch on analytics (token); then start AI-02 onwards.
 
