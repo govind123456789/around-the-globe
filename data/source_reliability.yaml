@@ -1,0 +1,73 @@
+# What kind of source each one is, and what to keep in mind when reading it.
+# This is a classification of how the data is produced, not a score of accuracy.
+# Idea borrowed from World Monitor's source tiers (https://github.com/koala73/worldmonitor, AGPL-3.0).
+#
+# basis:       how the numbers are produced
+#   statistical   compiled from official statistics or registers
+#   modelled      estimates or projections produced by the publisher's own model
+#   survey        survey or expert-coded assessments
+#   machine       automatically coded from media or other text
+#   curated       hand-curated database or reference work
+#   community     open, crowd-edited
+# publisher:   who publishes it
+#   intergovernmental | government | academic | civil_society | community
+# state_affiliated: true when the publisher is a government body or agency
+# access:      direct (fetched from the publisher) or the republisher we fetch from
+#
+# Every source in licences.yaml needs an entry (a test enforces it).
+
+sources:
+  wb-wdi:        {basis: statistical, publisher: intergovernmental, state_affiliated: false, access: direct,
+                  caveat: "Compiled from national statistics offices; definitions and coverage differ by country and year."}
+  wb-wgi:        {basis: survey, publisher: intergovernmental, state_affiliated: false, access: direct,
+                  caveat: "Aggregates perception surveys and expert assessments; scores carry margins of error."}
+  un-wpp:        {basis: modelled, publisher: intergovernmental, state_affiliated: false, access: direct,
+                  caveat: "Population figures after the latest census year are estimates; projections to 2100 depend on assumptions."}
+  undp-hdr:      {basis: statistical, publisher: intergovernmental, state_affiliated: false, access: direct,
+                  caveat: "Built from other agencies' data; values for past years are recalculated each edition."}
+  natural-earth: {basis: curated, publisher: community, state_affiliated: false, access: direct,
+                  caveat: "Boundaries use the India point-of-view edition. Other editions draw disputed borders differently."}
+  ti-cpi:        {basis: survey, publisher: civil_society, state_affiliated: false, access: Our World in Data,
+                  caveat: "Perception-based index; the methodology changed in 2012, so earlier years are not comparable."}
+  oecd:          {basis: statistical, publisher: intergovernmental, state_affiliated: false, access: direct,
+                  caveat: "Member and partner countries only."}
+  gdelt:         {basis: machine, publisher: academic, state_affiliated: false, access: direct,
+                  caveat: "Coded automatically from news reports: shows media attention and tone, not what happened on the ground."}
+  wikidata:      {basis: community, publisher: community, state_affiliated: false, access: direct,
+                  caveat: "Open to anyone to edit; used for facts that can be checked and for event dates and places."}
+  cliopatria:    {basis: curated, publisher: academic, state_affiliated: false, access: direct,
+                  caveat: "Historical borders are approximate and based on scholarly judgement."}
+  maddison:      {basis: modelled, publisher: academic, state_affiliated: false, access: direct,
+                  caveat: "Long-run GDP and population estimates; early centuries rest on few sources."}
+  ucdp:          {basis: curated, publisher: academic, state_affiliated: false, access: direct,
+                  caveat: "Counts deaths from events that match its published criteria; latest months are candidate data and may change."}
+  imf:           {basis: statistical, publisher: intergovernmental, state_affiliated: false, access: direct,
+                  caveat: "Not used until written permission is granted."}
+  who-gho:       {basis: statistical, publisher: intergovernmental, state_affiliated: false, access: direct,
+                  caveat: "Not used directly; the World Bank republishes some WHO series under CC BY."}
+  sipri:         {basis: curated, publisher: civil_society, state_affiliated: false, access: direct,
+                  caveat: "Not used: no reuse without a licence."}
+  v-dem:         {basis: survey, publisher: academic, state_affiliated: false, access: Our World in Data,
+                  caveat: "Expert-coded by country specialists, with uncertainty intervals. Share-alike licence, shown separately."}
+  openalex:      {basis: machine, publisher: civil_society, state_affiliated: false, access: direct,
+                  caveat: "Institutions are matched automatically; counts depend on how well publications are linked."}
+  ember:         {basis: statistical, publisher: civil_society, state_affiliated: false, access: direct,
+                  caveat: "Combines official statistics with the publisher's own estimates where data is missing."}
+  unvotes:       {basis: curated, publisher: academic, state_affiliated: false, access: direct,
+                  caveat: "Recorded General Assembly votes; agreement scores depend on which resolutions are included."}
+  unhcr:         {basis: statistical, publisher: intergovernmental, state_affiliated: false, access: direct,
+                  caveat: "Based on figures reported by host governments and UNHCR; definitions of who is counted differ."}
+  fas:           {basis: curated, publisher: civil_society, state_affiliated: false, access: direct,
+                  caveat: "Warhead counts are estimates; governments do not publish exact numbers."}
+  ofac:          {basis: curated, publisher: government, state_affiliated: true, access: direct,
+                  caveat: "A United States government list of its own sanctions; it does not cover other countries' sanctions."}
+  factbook:      {basis: curated, publisher: government, state_affiliated: true, access: direct,
+                  caveat: "Published by a United States government agency; figures are compiled from many sources and carry their own year stamps."}
+  ilostat:       {basis: statistical, publisher: intergovernmental, state_affiliated: false, access: direct,
+                  caveat: "National labour-force surveys; definitions and coverage differ by country."}
+  faostat:       {basis: statistical, publisher: intergovernmental, state_affiliated: false, access: direct,
+                  caveat: "Mixes reported and modelled values; the latest years are often provisional."}
+  datagovin:     {basis: statistical, publisher: government, state_affiliated: true, access: direct,
+                  caveat: "Official tables from Indian ministries; definitions and years differ between tables."}
+  ghsl:          {basis: modelled, publisher: intergovernmental, state_affiliated: false, access: direct,
+                  caveat: "Derived from satellite imagery and census grids; city boundaries follow the model's definition, not municipal borders."}

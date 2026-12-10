@@ -66,17 +66,33 @@ session = requests.Session()
 session.headers["User-Agent"] = "around-the-globe-pipeline/0.1 (+open data rankings)"
 
 
+class SourceMiss(RuntimeError):
+    """The source answered and the item is not there (HTTP 404 or 410): a real empty result."""
+
+
+class SourceFailure(RuntimeError):
+    """No usable answer (errors, timeouts, bad status): an outage, not an empty result.
+
+    A miss and a failure call for opposite actions: a miss is a legitimate gap to record, a failure means
+    keep the previous release's copy. Both subclass RuntimeError, so existing handlers keep working.
+    """
+
+
 def _get(url: str, params: dict | None = None, attempts: int = 5) -> requests.Response:
     for i in range(attempts):
         try:
             r = session.get(url, params=params, timeout=90)
             if r.status_code == 200:
                 return r
+            if r.status_code in (404, 410):
+                raise SourceMiss(f"not found ({r.status_code}): {url}")
             print(f"  HTTP {r.status_code} for {url}", file=sys.stderr)
+        except SourceMiss:
+            raise
         except requests.RequestException as e:
             print(f"  {type(e).__name__} for {url}", file=sys.stderr)
         time.sleep(2 ** i)
-    raise RuntimeError(f"failed after {attempts} attempts: {url}")
+    raise SourceFailure(f"failed after {attempts} attempts: {url}")
 
 
 def _write(path: Path, content: bytes, url: str) -> None:
