@@ -323,6 +323,8 @@ components:
         attribution_text: { type: string }
         share_alike: { type: boolean }
         no_modification: { type: boolean }
+        licence_checked_on: { type: [string, 'null'], description: 'Date this site read the licence terms' }
+        source_updated_on: { type: [string, 'null'], description: 'Newest update date the source itself reported for its data. null means the source did not supply one; it is never filled in from the retrieval date.' }
 
     EntityRef:
       type: object
