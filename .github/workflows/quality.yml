@@ -22,6 +22,8 @@ jobs:
           key: raw-${{ github.run_id }}
           restore-keys: raw-
       - run: python -m pipeline.build
+      - name: Reproducibility (a rebuild from the same raw files must match)
+        run: python -m pipeline.reproduce
       - name: Lighthouse budget
         run: npx --yes @lhci/cli@0.14.0 autorun
       - name: Accessibility (axe, fails on serious or critical)
