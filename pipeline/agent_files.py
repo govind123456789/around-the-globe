@@ -107,6 +107,8 @@ def llms_txt(cfg: dict, stats: dict, full: bool = False) -> str:
         f"- [Sources and licences]({base}/v1/latest/sources.json): licence and attribution text for every source",
         f"- [Downloads]({base}/data/downloads/): whole tables as CSV and Parquet",
         f"- [Agent skills]({base}/.well-known/agent-skills/index.json): one SKILL.md per task",
+        f"- [Notes for agents]({base}/agents.md): where to start and the rules for citing",
+        f"- [MCP server]({base}/mcp-server.md): planned, not available yet",
         f"- [Methodology]({base}/methodology/): how every index is built", "",
         "## Rules for citing this site", "", RULES.rstrip(), "",
     ]
@@ -121,12 +123,54 @@ def llms_txt(cfg: dict, stats: dict, full: bool = False) -> str:
     return "\n".join(lines)
 
 
+def agents_md(cfg: dict, stats: dict) -> str:
+    base = cfg["base_url"].rstrip("/")
+    return (
+        f"# Using {cfg['name']} from an AI agent or script\n\n"
+        f"Data release {stats['release']}: {stats['countries']} countries and territories, {stats['indicators']} indicators, "
+        f"{stats['rankings']} rankings. Data licence {cfg['data_licence']}.\n\n"
+        "## Where to start\n\n"
+        f"1. Read [{base}/llms.txt]({base}/llms.txt) for the site summary and links.\n"
+        f"2. Pick a task from [the skills index]({base}/.well-known/agent-skills/index.json). Each skill is one short file: "
+        "the endpoint, its parameters and what comes back.\n"
+        f"3. Fetch static JSON from `{base}/v1/latest/...`. No key is needed. Anonymous callers get 60 requests a minute per IP "
+        "address; a free key raises that to 600.\n"
+        f"4. For many countries or indicators at once, fetch [`matrix.json`]({base}/v1/latest/matrix.json) once instead of many small files.\n\n"
+        "## Rules\n\n" + RULES + "\n"
+        "## What is not available\n\n"
+        "- There is no live data and no question-answering endpoint: the files are rebuilt weekly from published sources.\n"
+        f"- There is no MCP server yet. See [{base}/mcp-server.md]({base}/mcp-server.md).\n"
+    )
+
+
+def mcp_server_md(cfg: dict) -> str:
+    base = cfg["base_url"].rstrip("/")
+    tools = "\n".join(f"- `{n}`: {d}" for n, d in [
+        ("search_indicators", "find indicators by name or topic"),
+        ("get_values", "latest or historical values for chosen countries and indicators, with source, year and licence"),
+        ("rank", "the position of a country in a ranking"),
+        ("compare", "two or more countries side by side"),
+    ])
+    return (
+        f"# MCP server for {cfg['name']}\n\n"
+        "**Status: not available yet.** This page says what is planned so that nothing here is mistaken for a working endpoint.\n\n"
+        "## What is planned\n\n"
+        "A small read-only server over the same static release files as the JSON API. Planned tools:\n\n" + tools + "\n\n"
+        "Every answer would carry the source, year and licence that the data files already hold, and would be computed from the files, not generated.\n\n"
+        "## What to use today\n\n"
+        f"The static API does the same job without a server: see [the skills index]({base}/.well-known/agent-skills/index.json) "
+        f"and [`llms.txt`]({base}/llms.txt).\n"
+    )
+
+
 def files(cfg: dict, stats: dict) -> dict[str, str]:
     """Everything to write into dist/, keyed by the path under dist/."""
     out = {
         "llms.txt": llms_txt(cfg, stats),
         "llms-full.txt": llms_txt(cfg, stats, full=True),
         ".well-known/agent-skills/index.json": json.dumps(skills_index(cfg), indent=2) + "\n",
+        "agents.md": agents_md(cfg, stats),
+        "mcp-server.md": mcp_server_md(cfg),
     }
     for s in SKILLS:
         out[f"skills/{s[0]}/SKILL.md"] = skill_md(cfg, s)
