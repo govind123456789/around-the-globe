@@ -44,6 +44,11 @@ paths:
     get:
       tags: [Release]
       summary: All releases, newest first
+      description: >-
+        Dated releases never change, so "the data as of a date" is the newest release published on or before that date:
+        read the same path under `/v1/releases/{release}/` instead of `/v1/latest/`. Report the release you used and the
+        number of days between it and the requested date. A date before the first release has no data, and a future date is
+        not valid. Reference implementation: `pipeline/as_of.py`.
       responses:
         '200':
           description: OK

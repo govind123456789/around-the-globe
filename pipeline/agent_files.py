@@ -14,6 +14,12 @@ SKILLS_VERSION = 1
 
 # name, one-line description, path template, parameters [(name, where, notes)], what comes back
 SKILLS = [
+    ("get-data-as-of", "Get the data as it stood on a past date, using the dated releases.",
+     "/v1/releases.json",
+     [("date", "rule", "Fetch releases.json, take the newest release dated on or before your date, then read the same file "
+                       "under /v1/releases/{release}/ instead of /v1/latest/. A date before the first release has no data. "
+                       "Releases never change once published.")],
+     "A list of releases, newest first. Tell the user which release you used and how many days before their date it was published."),
     ("list-countries", "List every country and territory with its ISO3 code and slug.",
      "/v1/latest/entities/country.json", [],
      "One entry per country. Use the ISO3 code to fetch a country profile."),
