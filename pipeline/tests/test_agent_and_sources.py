@@ -77,3 +77,11 @@ def test_server_errors_are_a_failure_after_retries(monkeypatch):
 
 def test_miss_and_failure_are_still_runtime_errors():
     assert issubclass(fetch.SourceMiss, RuntimeError) and issubclass(fetch.SourceFailure, RuntimeError)
+
+
+def test_agents_and_mcp_pages_say_what_exists_and_what_does_not():
+    out = agent_files.files(CFG, STATS)
+    assert "https://example.org/llms.txt" in out["agents.md"] and "217 countries" in out["agents.md"]
+    assert "not available yet" in out["mcp-server.md"].lower()
+    assert "no MCP server yet" in out["agents.md"]
+    assert "agents.md" in out["llms.txt"] and "mcp-server.md" in out["llms.txt"]

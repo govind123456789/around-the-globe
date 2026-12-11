@@ -131,7 +131,7 @@ Not borrowed: live data feeds, its server stack, desktop app, name and branding.
 | ID | Item | Size | Status | Notes |
 |---|---|---|---|---|
 | WM-01 | `llms.txt` and `llms-full.txt` generated at build | S | ✅ | `pipeline/agent_files.py` |
-| WM-02 | `agents.md` and `mcp-server.md` pages | S | ⬜ | `llms-full.txt` already says what is planned |
+| WM-02 | `agents.md` and `mcp-server.md` pages | S | ✅ | Generated at build; `mcp-server.md` states plainly that there is no server yet |
 | WM-03 | `SKILL.md` files for the static API | M | ✅ | 11 skills under `/skills/`, test checks each endpoint exists in `05-openapi.yaml` |
 | WM-04 | Skills index at `/.well-known/agent-skills/index.json` | S | ✅ | Linked from the API page |
 | WM-05 | Source type and caveat for every source | S | ✅ | `data/source_reliability.yaml`; shown on the sources page; a test requires an entry for each source |
