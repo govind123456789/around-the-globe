@@ -11,6 +11,8 @@
 
    Keys arrive as the "x-api-key" header or "?key=" parameter. Only a SHA-256 hash of each key is stored. */
 
+import { handleMessage, makeStore } from "./mcp.js";
+
 export const TIERS = {
   anonymous: { perMinute: 60, label: "Anonymous" },
   free: { perMinute: 600, label: "Free key" },
@@ -51,23 +53,31 @@ async function limited(binding, id) {
   try { const { success } = await binding.limit({ key: id }); return !success; } catch { return false; }
 }
 
-export async function handleApi(request, env, ctx) {
+/** Who is calling, and are they within their limit? Returns { block } (a Response to send) or { tier, url }. */
+async function admit(request, env, ctx) {
   const url = new URL(request.url);
   const key = request.headers.get("x-api-key") || url.searchParams.get("key");
   let tier = "anonymous", subject = "ip:" + (request.headers.get("cf-connecting-ip") || "unknown");
   if (key) {
     const row = await lookupKey(env, key);
-    if (env.DB && !row) return json({ error: "Unknown or revoked API key. Remove it to use anonymous access, or get one at /data/api/." }, 401);
+    if (env.DB && !row) return { block: json({ error: "Unknown or revoked API key. Remove it to use anonymous access, or get one at /data/api/." }, 401) };
     if (row) { tier = row.tier in TIERS ? row.tier : "free"; subject = "key:" + row.key_hash.slice(0, 16); }
   }
   const binding = tier === "anonymous" ? env.RATE_ANON : env.RATE_KEYED;
   if (await limited(binding, subject)) {
-    return json({ error: `Rate limit reached (${TIERS[tier].perMinute} requests a minute for ${TIERS[tier].label}). Wait a minute, or use a free API key for higher limits.` },
-      429, { "retry-after": "60" });
+    return { block: json({ error: `Rate limit reached (${TIERS[tier].perMinute} requests a minute for ${TIERS[tier].label}). Wait a minute, or use a free API key for higher limits.` },
+      429, { "retry-after": "60" }) };
   }
   // usage counts never store a raw IP address: anonymous callers are counted under a hash that changes daily
   const stored = tier === "anonymous" ? "ip:" + (await sha256(subject + new Date().toISOString().slice(0, 10))).slice(0, 16) : subject;
   countUse(env, ctx, stored, tier);
+  return { tier, url };
+}
+
+export async function handleApi(request, env, ctx) {
+  const a = await admit(request, env, ctx);
+  if (a.block) return a.block;
+  const { tier, url } = a;
   // drop the key from the URL before serving the file, so caches see one URL per file
   if (url.searchParams.has("key")) { url.searchParams.delete("key"); request = new Request(url.toString(), request); }
   const res = await env.ASSETS.fetch(request);
@@ -76,6 +86,37 @@ export async function handleApi(request, env, ctx) {
   out.headers.set("x-api-tier", tier);
   out.headers.set("x-ratelimit-limit", String(TIERS[tier].perMinute));
   return out;
+}
+
+const MCP_MAX_BYTES = 64 * 1024;
+const MCP_MAX_BATCH = 10;
+
+/** MCP over Streamable HTTP, JSON replies only: POST one JSON-RPC message (or a short batch) to /mcp. */
+export async function handleMcp(request, env, ctx) {
+  const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type, x-api-key, mcp-protocol-version, mcp-session-id",
+    "access-control-allow-methods": "POST, OPTIONS" };
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+  if (request.method !== "POST") return json({ error: "POST a JSON-RPC message to this address (MCP over HTTP)." }, 405, { allow: "POST, OPTIONS" });
+  const a = await admit(request, env, ctx);
+  if (a.block) return a.block;
+  const text = await request.text();
+  if (text.length > MCP_MAX_BYTES) return json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "request too large" } }, 413);
+  let body;
+  try { body = JSON.parse(text); } catch { return json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "parse error" } }, 400); }
+  const origin = new URL(request.url).origin;
+  const store = makeStore(async rel => {
+    const res = await env.ASSETS.fetch(new Request(`${origin}/v1/latest/${rel}`));
+    if (!res.ok) throw new Error(`${rel} not found`);
+    return res.json();
+  });
+  const headers = { "x-api-tier": a.tier };
+  if (Array.isArray(body)) {
+    if (!body.length || body.length > MCP_MAX_BATCH) return json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: `send 1 to ${MCP_MAX_BATCH} messages in a batch` } }, 400);
+    const out = (await Promise.all(body.map(m => handleMessage(store, m)))).filter(Boolean);
+    return out.length ? json(out, 200, headers) : new Response(null, { status: 202, headers: { ...cors, ...headers } });
+  }
+  const out = await handleMessage(store, body);
+  return out ? json(out, 200, headers) : new Response(null, { status: 202, headers: { ...cors, ...headers } });
 }
 
 export async function handleSignup(request, env) {
@@ -100,6 +141,7 @@ export default {
   async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
     if (pathname === "/api/keys" ) return handleSignup(request, env);
+    if (pathname === "/mcp") return handleMcp(request, env, ctx);
     if (pathname.startsWith("/v1/")) return handleApi(request, env, ctx);
     return env.ASSETS.fetch(request);
   },

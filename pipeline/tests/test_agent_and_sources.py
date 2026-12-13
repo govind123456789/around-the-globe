@@ -82,6 +82,6 @@ def test_miss_and_failure_are_still_runtime_errors():
 def test_agents_and_mcp_pages_say_what_exists_and_what_does_not():
     out = agent_files.files(CFG, STATS)
     assert "https://example.org/llms.txt" in out["agents.md"] and "217 countries" in out["agents.md"]
-    assert "no hosted endpoint yet" in out["mcp-server.md"].lower() and "pipeline.mcp_server" in out["mcp-server.md"]
-    assert "no hosted MCP endpoint yet" in out["agents.md"]
+    assert "/mcp" in out["mcp-server.md"] and "pipeline.mcp_server" in out["mcp-server.md"] and "not available" not in out["mcp-server.md"].lower()
+    assert "/mcp" in out["agents.md"] and "no MCP server" not in out["agents.md"]
     assert "agents.md" in out["llms.txt"] and "mcp-server.md" in out["llms.txt"]

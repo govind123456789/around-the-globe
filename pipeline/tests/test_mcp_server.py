@@ -90,3 +90,19 @@ def test_protocol_roundtrip_over_stdio(store):
     assert [r["id"] for r in replies] == [1, 2, 3, None]  # the notification gets no reply
     assert {t["name"] for t in replies[1]["result"]["tools"]} == {"search_indicators", "get_values", "rank", "compare"}
     assert replies[2]["error"]["code"] == -32601 and replies[3]["error"]["code"] == -32700
+
+
+def test_hosted_worker_lists_the_same_tools_as_the_local_server():
+    """worker/mcp.js and pipeline/mcp_server.py must not drift apart."""
+    import shutil
+    import subprocess
+    from pathlib import Path
+    if not shutil.which("node"):
+        pytest.skip("node is not installed")
+    js = ("import { TOOLS } from './worker/mcp.js';"
+          "console.log(JSON.stringify(Object.entries(TOOLS).map(([name, t]) => ({ name, description: t.description, inputSchema: t.inputSchema }))));")
+    root = Path(__file__).resolve().parents[2]
+    out = subprocess.run(["node", "--input-type=module", "-e", js], cwd=root, capture_output=True, text=True, check=True).stdout
+    local = [{"name": n, "description": d, "inputSchema": s} for n, (_, d, s) in m.TOOLS.items()]
+    assert json.loads(out) == local
+    assert m.CITE in (root / "worker" / "mcp.js").read_text(encoding="utf-8")

@@ -256,11 +256,14 @@ paths:
                   breaker_open: { type: boolean }
 
   /mcp:
-    servers: [ { url: https://api.example.com } ]
     post:
       tags: [MCP]
-      summary: MCP server (Streamable HTTP) exposing search_indicators, get_values, rank, compare
-      description: The same typed read-only tools the assistant uses. Each tool result includes citation fields, so a calling assistant can cite the platform.
+      summary: MCP server (Streamable HTTP, JSON replies) exposing search_indicators, get_values, rank, compare
+      description: |
+        Read-only tools over the same release files as the rest of this API; no model is involved. Each tool result carries source, year and licence,
+        and a missing value is reported as missing, never estimated. It shares the API rate limit and accepts the `x-api-key` header.
+        A call may name up to 10 countries and 60 country-indicator pairs; a request body is limited to 64 KB and a batch to 10 messages.
+        Notifications get `202`; `GET` answers `405`. There are no sessions and no streaming.
       requestBody:
         required: true
         content:
