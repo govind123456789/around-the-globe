@@ -26,12 +26,24 @@ RISK_WEIGHTS = [("conflict", "Conflict deaths per 100,000 people, last 3 years (
                 ("lawless", "Weak rule of law (World Bank WGI, inverted)", .15),
                 ("displaced", "People displaced from the country per 1,000 (UNHCR)", .20)]
 RISK_FROM = 2015
+# (lower bound, label), highest first. The page text and the methodology note are generated from this list.
+RISK_BANDS = [(55, "Very high"), (40, "High"), (25, "Elevated"), (0, "Low")]
 POWER_WEIGHTS = [("economy", "Economic size: GDP (World Bank)", .25), ("nuclear", "Nuclear warheads (FAS)", .10),
                  ("spending", "Military spending in US$: CIA World Factbook share of GDP times World Bank GDP (the median share where none is published)", .10),
                  ("forces", "Armed forces personnel (World Bank/IISS)", .05), ("population", "Population (World Bank)", .10),
                  ("trade", "Exports of goods and services (World Bank)", .10), ("tech", "Resident patent applications (World Bank/WIPO)", .05),
                  ("hightech", "High-technology exports (World Bank)", .05),
                  ("diplomacy", "Diplomatic reach: permanent UN Security Council seat and membership of major groupings", .20)]
+
+
+def band_text() -> str:
+    """"low under 25, elevated 25–40, high 40–55, very high 55+", built from RISK_BANDS."""
+    asc = sorted(RISK_BANDS)
+    parts = []
+    for k, (lo_, lbl) in enumerate(asc):
+        nxt = asc[k + 1][0] if k + 1 < len(asc) else None
+        parts.append(f"{lbl.lower()} under {nxt}" if lo_ == 0 else f"{lbl.lower()} {lo_}–{nxt}" if nxt else f"{lbl.lower()} {lo_}+")
+    return ", ".join(parts)
 
 
 def month_bars(pts: list, w: int = 720, h: int = 240) -> str:
@@ -330,7 +342,7 @@ class Geo:
             norm = {k: 100 * (comps[k] - lo[k]) / ((hi[k] - lo[k]) or 1) for k in comps}
             wsum = sum(w for k, _, w in RISK_WEIGHTS if k in norm)
             scores[(i, y)] = (sum(norm[k] * w for k, _, w in RISK_WEIGHTS if k in norm) / wsum, norm)
-        band = lambda sc: "Very high" if sc >= 55 else "High" if sc >= 40 else "Elevated" if sc >= 25 else "Low"
+        band = lambda sc: next(lbl for lo_, lbl in RISK_BANDS if sc >= lo_)
         out = []
         for e in self.countries:
             i = e["entity_id"]

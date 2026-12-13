@@ -144,7 +144,7 @@ Not borrowed: live data feeds, its server stack, desktop app, name and branding.
 | WM-12 | `as_of` lookups with matched date | M | 🟡 | A static site cannot answer a query, so the rule is: newest dated release on or before the date. `pipeline/as_of.py` is the reference, and the `get-data-as-of` skill tells agents how. Formula (ranking) versions already sit inside each release |
 | WM-13 | Document `as_of` in `05-openapi.yaml` | S | ✅ | Described on `/releases.json` |
 | WM-14 | MCP server over the static files (API-02) | M | 🟡 | Built as a local stdio server; hosting it behind the worker is the remaining step |
-| WM-15 | Compare the geopolitics risk score with World Monitor's CII method | M | ⬜ | Copy the documentation style, not the weights |
+| WM-15 | Compare the geopolitics risk score with World Monitor's CII method | M | ✅ | Method text on the risk page, generated from the code; the weights, bands and data are our own |
 
 ## Built beyond the original plan
 
