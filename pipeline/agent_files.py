@@ -114,7 +114,7 @@ def llms_txt(cfg: dict, stats: dict, full: bool = False) -> str:
         f"- [Downloads]({base}/data/downloads/): whole tables as CSV and Parquet",
         f"- [Agent skills]({base}/.well-known/agent-skills/index.json): one SKILL.md per task",
         f"- [Notes for agents]({base}/agents.md): where to start and the rules for citing",
-        f"- [MCP server]({base}/mcp-server.md): run it locally over the same files (no hosted endpoint yet)",
+        f"- [MCP server]({base}/mcp-server.md): `POST {base}/mcp`, read-only tools over the same files",
         f"- [Methodology]({base}/methodology/): how every index is built", "",
         "## Rules for citing this site", "", RULES.rstrip(), "",
     ]
@@ -125,7 +125,7 @@ def llms_txt(cfg: dict, stats: dict, full: bool = False) -> str:
         lines += ["", "## Endpoints", ""]
         for s in SKILLS:
             lines.append(f"- `GET {base}{s[2]}`")
-        lines += ["", "An AI assistant endpoint and a hosted MCP endpoint are planned; today the data is read-only static JSON, and a local MCP server reads the same files.", ""]
+        lines += ["", "An AI assistant endpoint is planned. Today the data is read-only static JSON, and a read-only MCP endpoint serves the same files.", ""]
     return "\n".join(lines)
 
 
@@ -145,7 +145,7 @@ def agents_md(cfg: dict, stats: dict) -> str:
         "## Rules\n\n" + RULES + "\n"
         "## What is not available\n\n"
         "- There is no live data and no question-answering endpoint: the files are rebuilt weekly from published sources.\n"
-        f"- There is no hosted MCP endpoint yet; a local one runs over the same files. See [{base}/mcp-server.md]({base}/mcp-server.md).\n"
+        f"- The MCP endpoint (`{base}/mcp`) has four read-only tools and no question-answering. See [{base}/mcp-server.md]({base}/mcp-server.md).\n"
     )
 
 
@@ -159,18 +159,25 @@ def mcp_server_md(cfg: dict) -> str:
     ])
     return (
         f"# MCP server for {cfg['name']}\n\n"
-        "**Status: runs locally; no hosted endpoint yet.** It is a small read-only program over the same static release files as the JSON API. "
-        "It uses only the Python standard library, has no database and no model, and every answer is read from the files.\n\n"
-        "## Run it\n\n"
-        "From a checkout of the repository:\n\n"
+        "**Status: available.** A small read-only server over the same static release files as the JSON API. "
+        "It has no database and no model, and every answer is read from the files.\n\n"
+        "## Connect\n\n"
+        f"Point an MCP client that supports remote servers (Streamable HTTP) at `{base}/mcp`. No key is needed. "
+        "Calls share the API rate limit: anonymous callers get 60 requests a minute per IP address, and a free key (sent as the `x-api-key` header) raises that to 600. "
+        "Replies are plain JSON, with no streaming and no sessions.\n\n"
+        "To try it from a shell:\n\n"
+        "```\n"
+        f"curl -s {base}/mcp -H 'content-type: application/json' \\\n"
+        "  -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}'\n"
+        "```\n\n"
+        "## Run it locally\n\n"
+        "The same tools run over stdio from a checkout of the repository, against a built folder or a base URL:\n\n"
         "```\n"
         f"python -m pipeline.mcp_server --data {base}/v1/latest\n"
         "```\n\n"
-        "`--data` takes a built folder such as `dist/v1/latest` or a base URL. It speaks MCP over stdio, so add it to an MCP client "
-        "as a command.\n\n"
         "## Tools\n\n" + tools + "\n\n"
         "Every result carries the source, year and licence that the data files hold. A missing value is reported as missing and is never estimated. "
-        "An unknown or ambiguous country is an error that suggests close names.\n\n"
+        "An unknown or ambiguous country is an error that suggests close names. A call can ask for up to 10 countries and 60 country-indicator pairs.\n\n"
         "## Without a server\n\n"
         f"The static API does the same job: see [the skills index]({base}/.well-known/agent-skills/index.json) "
         f"and [`llms.txt`]({base}/llms.txt).\n"

@@ -19,3 +19,6 @@ jobs:
       - run: pip install -r requirements.txt
       # Unit tests; release tests are skipped because there is no dist/ yet.
       - run: python -m pytest -q pipeline/tests
+      # The Worker (API keys, rate limits, MCP endpoint).
+      - run: npm test
+        working-directory: worker
