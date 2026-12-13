@@ -626,7 +626,7 @@ class Site:
                       forces=forces, by_id=self.by_id,
                       tests=sorted(((self.by_id[i], t) for i, t in g.nuclear.get("tests", {}).items() if i in self.by_id), key=lambda x: -x[1]["n"]), risers=g.risers, fallers=g.fallers, risk_year=g.risk_year,
                       events=g.events, risk_from=geopolitics.RISK_FROM,
-                      ov=ov, al=al, dp=dp, risk=g.risk, risk_map={r["e"]["entity_id"]: round(r["score"], 1) for r in g.risk}, weights=geopolitics.RISK_WEIGHTS, srcs=srcs, types=geopolitics.TYPES,
+                      ov=ov, al=al, dp=dp, risk=g.risk, risk_map={r["e"]["entity_id"]: round(r["score"], 1) for r in g.risk}, weights=geopolitics.RISK_WEIGHTS, band_text=geopolitics.band_text(), risk_method=markdown.markdown((CONTENT / "methodology" / "geopolitical-risk-index.md").read_text(encoding="utf-8"), extensions=["tables"]), srcs=srcs, types=geopolitics.TYPES,
                       powers=geopolitics.POWER_NAMES, pairs=[(self.by_id[a], self.by_id[b]) for a, b in geopolitics.PAIRS
                                                              if a in self.by_id and b in self.by_id])
         og.card(DIST / "og" / "geopolitics.png", self.cfg["name"], "Geopolitics",
